@@ -62,11 +62,14 @@ export function PhotoStripRenderer({ template, photos, maxDimension, onReady, fi
           ctx.rect(fx, fy, fw, fh);
           ctx.clip();
 
-          if (filter === "bw") ctx.filter = "grayscale(100%)";
-          else if (filter === "vintage") ctx.filter = "sepia(100%) saturate(1.2)";
-          else ctx.filter = "none";
-
           ctx.drawImage(pImg, dx, dy, sw, sh);
+
+          if (filter !== "none") {
+            const frameData = ctx.getImageData(fx, fy, fw, fh);
+            applyPixelFilter(frameData.data, filter);
+            ctx.putImageData(frameData, fx, fy);
+          }
+
           ctx.restore();
 
           pending -= 1;
@@ -91,6 +94,27 @@ export function PhotoStripRenderer({ template, photos, maxDimension, onReady, fi
       style={{ maxWidth: "100%", height: "auto", display: "block" }}
     />
   );
+}
+
+function applyPixelFilter(data, filter) {
+  if (filter === "none") return;
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    let nr, ng, nb;
+    if (filter === "bw") {
+      const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+      nr = ng = nb = gray;
+    } else if (filter === "vintage") {
+      nr = Math.min(255, 0.393 * r + 0.769 * g + 0.189 * b);
+      ng = Math.min(255, 0.349 * r + 0.686 * g + 0.168 * b);
+      nb = Math.min(255, 0.272 * r + 0.534 * g + 0.131 * b);
+    }
+    data[i] = nr;
+    data[i + 1] = ng;
+    data[i + 2] = nb;
+  }
 }
 
 function drawCover(ctx, img, x, y, w, h) {

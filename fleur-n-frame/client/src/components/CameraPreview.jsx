@@ -87,7 +87,10 @@ export const CameraPreview = forwardRef(
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
       const ctx = canvas.getContext("2d");
-      ctx.drawImage(video, 0, 0);
+      ctx.save();
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, -video.videoWidth, 0);
+      ctx.restore();
       return canvas.toDataURL("image/jpeg", 0.92);
     }
 
@@ -104,6 +107,7 @@ export const CameraPreview = forwardRef(
           playsInline
           muted
           className="w-full h-full object-cover"
+          style={{ transform: "scaleX(-1)" }}
         />
         {error && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-fleur-ink/90 text-white rounded-2xl p-6 text-center leading-relaxed">
