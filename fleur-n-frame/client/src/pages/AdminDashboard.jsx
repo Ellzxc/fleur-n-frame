@@ -172,6 +172,7 @@ export default function AdminDashboard({ navigate }) {
             setTemplates={setTemplates}
             editorTemplateId={editorTemplateId}
             setEditorTemplateId={setEditorTemplateId}
+            setActiveTab={setActiveTab}
             handleUpload={handleUpload}
             handlePublish={handlePublish}
             handleDelete={handleDelete}
@@ -212,6 +213,7 @@ function TemplateEditorTab({
   setTemplates,
   editorTemplateId,
   setEditorTemplateId,
+  setActiveTab,
   handleUpload,
   handlePublish,
   handleDelete,

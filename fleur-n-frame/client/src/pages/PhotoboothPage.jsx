@@ -279,13 +279,13 @@ export default function PhotoboothPage({ navigate }) {
   }, [startSession]);
 
   const goToResults = useCallback(async () => {
+    const sessionId = Math.random().toString(36).substring(2, 12);
+    sessionStorage.setItem("fleur_last_session", sessionId);
+    navigate("strips", sessionId);
     try {
-      const sessionId = Math.random().toString(36).substring(2, 12);
       await api.savePhotoSession(sessionId, photos);
-      sessionStorage.setItem("fleur_last_session", sessionId);
-      navigate("strips", sessionId);
     } catch (err) {
-      navigate("strips");
+      // Background save failed; strips page still loads from session/photos context.
     }
   }, [navigate, photos]);
 
